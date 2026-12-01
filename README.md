@@ -103,3 +103,5 @@ Contributions can include reproducible rendering cases, template improvements an
 ## License
 
 [MIT](LICENSE) · Copyright 2026 cloudwallker. Dependencies retain their respective licenses.
+
+In the zoom template, **Center focus area** centers the current crop while keeping its width and height.
