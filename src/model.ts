@@ -233,6 +233,11 @@ export function getExportPlan(project: Project): FrameStep[] {
   }));
 }
 
+export function centerFocus(input: FocusRect): FocusRect {
+  const { width, height } = normalizeFocus(input);
+  return { x: (1 - width) / 2, y: (1 - height) / 2, width, height };
+}
+
 export function normalizeFocus(input: FocusRect): FocusRect {
   if (!input || ![input.x, input.y, input.width, input.height].every(Number.isFinite)) {
     fail('focus', 'focus', 'Focus coordinates must be finite numbers.');

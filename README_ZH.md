@@ -105,3 +105,5 @@ npm run test:e2e
 ## 许可证
 
 [MIT](LICENSE) · Copyright 2026 cloudwallker。各依赖保留自己的许可证。
+
+在缩放模板中，点击**居中焦点区域**可以将当前取景框移到中央，同时保留其宽度和高度。

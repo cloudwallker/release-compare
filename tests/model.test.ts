@@ -417,3 +417,9 @@ it('duplicates the selected scene and assets with independent IDs and enforces c
   while (full.scenes.length < 6) full = model.duplicateScene(full, 0);
   expect(() => model.duplicateScene(full, 0)).toThrow();
 });
+
+it('centers the focus area without changing its size', () => {
+  const focus = { x: 0, y: 0, width: 0.5, height: 0.25 };
+  expect(model.centerFocus(focus)).toEqual({ x: 0.25, y: 0.375, width: 0.5, height: 0.25 });
+  expect(focus.x).toBe(0);
+});
