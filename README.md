@@ -38,6 +38,8 @@ npm run preview
 
 Serve the contents of `dist/` with a static HTTP server. The application and its encoder are bundled; image processing and exports run in your browser.
 
+Use **Duplicate scene** to insert a copy after the selected scene. It retains both screenshots, caption and crop. The copy can be edited independently within the project’s scene and image limits.
+
 ## Templates
 
 | Template | Useful for |
@@ -103,3 +105,5 @@ Contributions can include reproducible rendering cases, template improvements an
 ## License
 
 [MIT](LICENSE) · Copyright 2026 cloudwallker. Dependencies retain their respective licenses.
+
+In the zoom template, **Center focus area** centers the current crop while keeping its width and height.

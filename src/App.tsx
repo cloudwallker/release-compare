@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type ChangeEvent, type CSSProperties, type ReactNode } from 'react';
-import { getExportPlan, newScene, normalizeFocus, parseProject, ProjectError, serializeProject, validateProject, type FocusRect, type Project, type Scene, type Template } from './model';
+import { centerFocus, duplicateScene, getExportPlan, newScene, normalizeFocus, parseProject, ProjectError, serializeProject, validateProject, type FocusRect, type Project, type Scene, type Template } from './model';
 import { loadProjectImages, readImage, type LoadedImages } from './images';
 import { canvasHeight, renderFrame } from './render';
 import { exportGif, exportPng } from './export';
@@ -147,6 +147,14 @@ export default function App() {
     edit((current) => ({ ...current, scenes: [...current.scenes, next] }));
     chooseScene(next.id);
   }
+  function copyScene() {
+    if (operationRef.current !== 'idle') return;
+    try {
+      const next = duplicateScene(projectRef.current, sceneIndex);
+      commit(next);
+      chooseScene(next.scenes[sceneIndex + 1].id);
+    } catch (failure) { setError(failure); }
+  }
   function moveScene(direction: -1 | 1) {
     const target = sceneIndex + direction;
     if (target < 0 || target >= project.scenes.length) return;
@@ -286,7 +294,7 @@ export default function App() {
               <span className="scene-summary"><strong>{item.title || t.untitled}</strong><span className={`pair-status ${item.before && item.after ? 'ready' : ''}`}><span aria-hidden="true" className="status-dot" />{item.before && item.after ? t.pairReady : t.pairMissing}</span></span>
             </button>
           </li>)}</ol>
-          <div className="scene-tools"><button className="icon-button" aria-label={t.moveUp} title={t.moveUp} disabled={frozen || sceneIndex === 0} onClick={() => moveScene(-1)}><Icon name="up" /></button><button className="icon-button" aria-label={t.moveDown} title={t.moveDown} disabled={frozen || sceneIndex === project.scenes.length - 1} onClick={() => moveScene(1)}><Icon name="down" /></button><span className="tool-divider" /><button className="icon-button delete-button" aria-label={t.deleteScene} title={t.deleteScene} disabled={frozen || project.scenes.length <= 1} onClick={deleteScene}><Icon name="trash" /></button></div>
+          <div className="scene-tools"><button type="button" disabled={frozen || project.scenes.length >= 6} onClick={copyScene}>{t.duplicateScene}</button><button className="icon-button" aria-label={t.moveUp} title={t.moveUp} disabled={frozen || sceneIndex === 0} onClick={() => moveScene(-1)}><Icon name="up" /></button><button className="icon-button" aria-label={t.moveDown} title={t.moveDown} disabled={frozen || sceneIndex === project.scenes.length - 1} onClick={() => moveScene(1)}><Icon name="down" /></button><span className="tool-divider" /><button className="icon-button delete-button" aria-label={t.deleteScene} title={t.deleteScene} disabled={frozen || project.scenes.length <= 1} onClick={deleteScene}><Icon name="trash" /></button></div>
           <button className="button add-scene" disabled={frozen || project.scenes.length >= 6} onClick={addScene}><Icon name="plus" />{t.addScene}</button>
           <div className="scene-guidance"><Icon name="brand" /><h3>{t.sceneTip}</h3><p>{t.sceneHelp}</p><button className="text-button" disabled={frozen || pendingImages > 0} onClick={openSample}>{t.sample}<span aria-hidden="true"> →</span></button></div>
         </aside>
@@ -296,6 +304,7 @@ export default function App() {
             <div className="timeline-controls"><button className="icon-button play-button" aria-label={playing ? t.pause : t.play} disabled={frozen || previewLoading} onClick={() => { if (!playing && progress >= 1) setProgress(0); setPlaying(!playing); }}><Icon name={playing ? 'pause' : 'play'} /></button><div className="timeline-track"><div className="timeline-labels"><span>{t.old}</span><span className="after-text">{t.next}</span></div><input type="range" aria-label={t.timeline} min="0" max="1" step="0.01" value={progress} disabled={frozen} onChange={(event) => { setPlaying(false); setProgress(Number(event.currentTarget.value)); }} style={{ '--range-fill': `${progress * 100}%` } as CSSProperties} /></div><output className="time-display" aria-label={t.framePosition}>{(progress * project.settings.secondsPerScene).toFixed(1)}<span> / {project.settings.secondsPerScene}.0 {t.secondUnit}</span></output></div>
           </div>
           <fieldset className="template-panel panel" disabled={frozen}><legend className="sr-only">{project.locale === 'zh' ? '对照模板' : 'Comparison template'}</legend><div className="template-tabs">{templates.map((template) => <label key={template} className={`template-option ${project.template === template ? 'active' : ''}`}><input type="radio" name="template" value={template} checked={project.template === template} onChange={() => edit((current) => ({ ...current, template }))} /><Icon name={template} /><span>{t[template]}</span></label>)}</div><p className="template-description">{t[`${project.template}Help`]}</p>
+            {project.template === 'zoom' && <button type="button" className="button" onClick={() => editScene({ focus: centerFocus(scene.focus) })}>{t.centerFocus}</button>}
             {project.template === 'zoom' && <div className="focus-grid">{focusControls.map((control) => <label key={control.key} className="focus-control"><span>{control.label}<output>{Math.round(scene.focus[control.key] * 100)}%</output></span><input type="range" aria-label={control.label} min={control.min} max={Number(control.max.toFixed(2))} step="0.01" value={scene.focus[control.key]} onChange={(event) => editScene({ focus: normalizeFocus({ ...scene.focus, [control.key]: Number(event.currentTarget.value) }) })} /></label>)}</div>}
           </fieldset>
           <section className="scene-editor panel"><div className="panel-title"><h2>{t.sceneEditor}</h2><span className="count-badge">{String(sceneIndex + 1).padStart(2, '0')}</span></div><fieldset disabled={frozen} className="form-fields"><label className="field"><span>{t.sceneTitle}</span><input aria-label={t.sceneTitle} maxLength={120} value={scene.title} onChange={(event) => editScene({ title: event.currentTarget.value })} /></label><label className="field"><span>{t.caption}</span><textarea aria-label={t.caption} maxLength={500} value={scene.caption} rows={2} onChange={(event) => editScene({ caption: event.currentTarget.value })} /><span className="field-help character-count">{scene.caption.length} / 500</span></label>

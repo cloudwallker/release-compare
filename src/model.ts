@@ -233,6 +233,11 @@ export function getExportPlan(project: Project): FrameStep[] {
   }));
 }
 
+export function centerFocus(input: FocusRect): FocusRect {
+  const { width, height } = normalizeFocus(input);
+  return { x: (1 - width) / 2, y: (1 - height) / 2, width, height };
+}
+
 export function normalizeFocus(input: FocusRect): FocusRect {
   if (!input || ![input.x, input.y, input.width, input.height].every(Number.isFinite)) {
     fail('focus', 'focus', 'Focus coordinates must be finite numbers.');
@@ -264,6 +269,19 @@ export function containRect(sw: number, sh: number, x: number, y: number, width:
     fail('image', 'containRect', 'Container coordinates exceed finite geometry bounds.');
   }
   return result;
+}
+
+export function duplicateScene(project: Project, index: number): Project {
+  const source = project.scenes[index];
+  if (!source) fail('scenes', 'scenes', 'Choose an existing scene.');
+  const copy: Scene = {
+    ...source, id: crypto.randomUUID(), focus: { ...source.focus },
+    ...(source.before && { before: { ...source.before, id: crypto.randomUUID() } }),
+    ...(source.after && { after: { ...source.after, id: crypto.randomUUID() } }),
+  };
+  const scenes = project.scenes.slice();
+  scenes.splice(index + 1, 0, copy);
+  return validateProject({ ...project, scenes });
 }
 
 export function newScene(): Scene {
