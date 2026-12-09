@@ -266,6 +266,19 @@ export function containRect(sw: number, sh: number, x: number, y: number, width:
   return result;
 }
 
+export function duplicateScene(project: Project, index: number): Project {
+  const source = project.scenes[index];
+  if (!source) fail('scenes', 'scenes', 'Choose an existing scene.');
+  const copy: Scene = {
+    ...source, id: crypto.randomUUID(), focus: { ...source.focus },
+    ...(source.before && { before: { ...source.before, id: crypto.randomUUID() } }),
+    ...(source.after && { after: { ...source.after, id: crypto.randomUUID() } }),
+  };
+  const scenes = project.scenes.slice();
+  scenes.splice(index + 1, 0, copy);
+  return validateProject({ ...project, scenes });
+}
+
 export function newScene(): Scene {
   return {
     id: crypto.randomUUID(),

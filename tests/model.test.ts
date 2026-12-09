@@ -402,4 +402,18 @@ describe('containRect', () => {
   });
 });
 
-
+it('duplicates the selected scene and assets with independent IDs and enforces capacity', () => {
+  const original = fixture();
+  const result = model.duplicateScene(original, 0);
+  expect(result.scenes).toHaveLength(2);
+  expect(original.scenes).toHaveLength(1);
+  const [source, copy] = result.scenes;
+  expect(copy.title).toBe(source.title);
+  expect(copy.after?.dataUrl).toBe(source.after?.dataUrl);
+  expect(copy.id).not.toBe(source.id);
+  expect(copy.before?.id).not.toBe(source.before?.id);
+  expect(copy.after?.id).not.toBe(source.after?.id);
+  let full = result;
+  while (full.scenes.length < 6) full = model.duplicateScene(full, 0);
+  expect(() => model.duplicateScene(full, 0)).toThrow();
+});

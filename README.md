@@ -38,6 +38,8 @@ npm run preview
 
 Serve the contents of `dist/` with a static HTTP server. The application and its encoder are bundled; image processing and exports run in your browser.
 
+Use **Duplicate scene** to insert a copy after the selected scene. It retains both screenshots, caption and crop. The copy can be edited independently within the project’s scene and image limits.
+
 ## Templates
 
 | Template | Useful for |
