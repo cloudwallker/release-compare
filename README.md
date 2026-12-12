@@ -107,3 +107,5 @@ Contributions can include reproducible rendering cases, template improvements an
 [MIT](LICENSE) · Copyright 2026 cloudwallker. Dependencies retain their respective licenses.
 
 In the zoom template, **Center focus area** centers the current crop while keeping its width and height.
+
+In a multi-scene Zoom project, choose **Apply focus to all scenes** to reuse the selected area across screenshots of different sizes. Each scene keeps its images, caption and an independently editable focus area.

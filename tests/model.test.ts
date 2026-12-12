@@ -423,3 +423,13 @@ it('centers the focus area without changing its size', () => {
   expect(model.centerFocus(focus)).toEqual({ x: 0.25, y: 0.375, width: 0.5, height: 0.25 });
   expect(focus.x).toBe(0);
 });
+
+it('copies only the normalized zoom rectangle to independent scenes', () => {
+  const project = model.duplicateScene(fixture(), 0);
+  project.scenes[1].focus = { x: 0, y: 0, width: 0.5, height: 0.5 };
+  const applied = model.applyFocusToAll(project, 1);
+  expect(applied.scenes[0]).toEqual({ ...project.scenes[0], focus: project.scenes[1].focus });
+  expect(applied.scenes[0].focus).not.toBe(applied.scenes[1].focus);
+  expect(project.scenes[0].focus.width).toBe(0.8);
+  expect(() => model.applyFocusToAll(project, 2)).toThrow(RangeError);
+});

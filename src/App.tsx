@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type ChangeEvent, type CSSProperties, type ReactNode } from 'react';
-import { centerFocus, duplicateScene, getExportPlan, newScene, normalizeFocus, parseProject, ProjectError, serializeProject, validateProject, type FocusRect, type Project, type Scene, type Template } from './model';
+import { applyFocusToAll, centerFocus, duplicateScene, getExportPlan, newScene, normalizeFocus, parseProject, ProjectError, serializeProject, validateProject, type FocusRect, type Project, type Scene, type Template } from './model';
 import { loadProjectImages, readImage, type LoadedImages } from './images';
 import { canvasHeight, renderFrame } from './render';
 import { exportGif, exportPng } from './export';
@@ -305,6 +305,10 @@ export default function App() {
           </div>
           <fieldset className="template-panel panel" disabled={frozen}><legend className="sr-only">{project.locale === 'zh' ? '对照模板' : 'Comparison template'}</legend><div className="template-tabs">{templates.map((template) => <label key={template} className={`template-option ${project.template === template ? 'active' : ''}`}><input type="radio" name="template" value={template} checked={project.template === template} onChange={() => edit((current) => ({ ...current, template }))} /><Icon name={template} /><span>{t[template]}</span></label>)}</div><p className="template-description">{t[`${project.template}Help`]}</p>
             {project.template === 'zoom' && <button type="button" className="button" onClick={() => editScene({ focus: centerFocus(scene.focus) })}>{t.centerFocus}</button>}
+            {project.template === 'zoom' && project.scenes.length > 1 && (
+              <button type="button" className="button" disabled={frozen}
+                onClick={() => edit((current) => applyFocusToAll(current, sceneIndex))}>{t.applyFocus}</button>
+            )}
             {project.template === 'zoom' && <div className="focus-grid">{focusControls.map((control) => <label key={control.key} className="focus-control"><span>{control.label}<output>{Math.round(scene.focus[control.key] * 100)}%</output></span><input type="range" aria-label={control.label} min={control.min} max={Number(control.max.toFixed(2))} step="0.01" value={scene.focus[control.key]} onChange={(event) => editScene({ focus: normalizeFocus({ ...scene.focus, [control.key]: Number(event.currentTarget.value) }) })} /></label>)}</div>}
           </fieldset>
           <section className="scene-editor panel"><div className="panel-title"><h2>{t.sceneEditor}</h2><span className="count-badge">{String(sceneIndex + 1).padStart(2, '0')}</span></div><fieldset disabled={frozen} className="form-fields"><label className="field"><span>{t.sceneTitle}</span><input aria-label={t.sceneTitle} maxLength={120} value={scene.title} onChange={(event) => editScene({ title: event.currentTarget.value })} /></label><label className="field"><span>{t.caption}</span><textarea aria-label={t.caption} maxLength={500} value={scene.caption} rows={2} onChange={(event) => editScene({ caption: event.currentTarget.value })} /><span className="field-help character-count">{scene.caption.length} / 500</span></label>

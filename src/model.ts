@@ -305,3 +305,12 @@ export function newProject(): Project {
     scenes: [newScene()],
   };
 }
+
+export function applyFocusToAll(project: Project, sourceIndex: number): Project {
+  const source = project.scenes[sourceIndex];
+  if (!source) throw new RangeError('Invalid focus source');
+  return {
+    ...project,
+    scenes: project.scenes.map((scene) => ({ ...scene, focus: { ...source.focus } })),
+  };
+}
