@@ -314,3 +314,12 @@ export function applyFocusToAll(project: Project, sourceIndex: number): Project 
     scenes: project.scenes.map((scene) => ({ ...scene, focus: { ...source.focus } })),
   };
 }
+
+export function reverseComparison(project: Project): Project {
+  return {
+    ...project,
+    beforeLabel: project.afterLabel,
+    afterLabel: project.beforeLabel,
+    scenes: project.scenes.map(scene => ({ ...scene, before: scene.after, after: scene.before })),
+  };
+}

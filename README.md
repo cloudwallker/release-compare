@@ -109,3 +109,5 @@ Contributions can include reproducible rendering cases, template improvements an
 In the zoom template, **Center focus area** centers the current crop while keeping its width and height.
 
 In a multi-scene Zoom project, choose **Apply focus to all scenes** to reuse the selected area across screenshots of different sizes. Each scene keeps its images, caption and an independently editable focus area.
+
+Use **Swap labels and screenshots in all scenes** to reverse the entire comparison. Click again to restore the original direction. Captions and focus areas stay with their scenes.

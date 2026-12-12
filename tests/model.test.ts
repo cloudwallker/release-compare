@@ -433,3 +433,16 @@ it('copies only the normalized zoom rectangle to independent scenes', () => {
   expect(project.scenes[0].focus.width).toBe(0.8);
   expect(() => model.applyFocusToAll(project, 2)).toThrow(RangeError);
 });
+
+it('reverses both labels and every scene including one-sided pairs without mutation', () => {
+  const input = model.duplicateScene(fixture(), 0);
+  delete input.scenes[1].before;
+  const original = structuredClone(input);
+  const reversed = model.reverseComparison(input);
+  expect(input).toEqual(original);
+  expect([reversed.beforeLabel, reversed.afterLabel]).toEqual(['v2', 'v1']);
+  for (const [i, scene] of input.scenes.entries()) {
+    expect(reversed.scenes[i]).toEqual({ ...scene, before: scene.after, after: scene.before });
+  }
+  expect(model.reverseComparison(reversed)).toEqual(input);
+});
